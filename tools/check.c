@@ -30,6 +30,8 @@ int main(void) {
             opt.datePos=dr/DATE_FMT_COUNT;
             opt.dateFormat=dr%DATE_FMT_COUNT;
             opt.dateSize=opt.datePos?145:100;
+            opt.rim=dr==0?0:dr==1?25:dr==2?45:130;
+            opt.opacity=dr==1?65:dr==2?80:100;
             if(opt.dateFormat==DATE_FMT_CN) opt.dateFont=(ClockFont){L"Microsoft YaHei UI",600,0};
         }
         for(int i=0;i<=24;i++){
@@ -44,11 +46,11 @@ int main(void) {
                 if(!mask || !fontMask(s.dc,&opt.font,l,digits,opt.twelve&&hour<10,mask))return 4;
                 discard(mask);
             }
-            int occupied=0;
+            int occupied=0, minAlpha=200*opt.opacity/100;
             for(int p=0;p<l.w*l.h;p++){
                 Pixel v=s.pixels[p];
                 if(v.r>v.a||v.g>v.a||v.b>v.a)return 2;
-                if(v.a>200)occupied++;
+                if(v.a>minAlpha)occupied++;
             }
             if(occupied<l.w*l.h/25)return 3;
             releaseSurface(s);

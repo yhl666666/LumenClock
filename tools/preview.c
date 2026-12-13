@@ -37,6 +37,14 @@ int wmain(int argc, WCHAR **argv){
         int ds=_wtoi(argv[14]);
         if(ds>=60 && ds<=200) opt.dateSize=ds;
     }
+    if(argc>15){
+        int rim=_wtoi(argv[15]);
+        if(rim>=0 && rim<=150) opt.rim=rim;
+    }
+    if(argc>16){
+        int op=_wtoi(argv[16]);
+        if(op>=20 && op<=100) opt.opacity=op;
+    }
     RECT screen={0,0,GetSystemMetrics(SM_CXSCREEN),GetSystemMetrics(SM_CYSCREEN)};
     opt.cx=screen.right/2;opt.cy=screen.bottom*16/100;
     Layout l=layout(screen,time);

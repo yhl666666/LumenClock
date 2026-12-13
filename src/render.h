@@ -9,10 +9,10 @@ typedef struct {
     int weight,italic;
 } ClockFont;
 typedef struct {
-    int cx,cy,size,stretch,bend,fill,date,twelve,through,shadow,lockDrag,datePos,dateFormat,dateSize;
+    int cx,cy,size,stretch,bend,fill,rim,opacity,date,twelve,through,shadow,lockDrag,datePos,dateFormat,dateSize;
     ClockFont font,dateFont;
 } Options;
-static const Options defaults={0,0,65,100,100,14,1,0,1,0,0,DATE_POS_BOTTOM,DATE_FMT_EN,120,{L"Impact",400,0},{L"Impact",400,0}};
+static const Options defaults={0,0,65,100,100,14,70,90,1,0,1,0,0,DATE_POS_BOTTOM,DATE_FMT_EN,120,{L"Impact",400,0},{L"Impact",400,0}};
 static Options opt;
 typedef struct {
     int x,y,w,h;
@@ -103,7 +103,8 @@ static void box(float *src,float *dst,int w,int h,int r){
     }
 }
 static void shadeRegion(int w,int h,int yOffset,float scale,float gradTop,float gradH,float *field,Pixel *out){
-    float base=opt.fill*.01f;
+    float base=opt.fill*.01f, rimScale=opt.rim*.01f, op=opt.opacity*.01f;
+    float rimW=(.66f*scale+.22f)*(.68f+.32f*min(rimScale,1.f));
     int k=max(1,(int)(2.4f*scale+.5f)),dy=k*w;
     if(w<=2*k || h<=2*k) return;
     float bend=opt.bend*.01f;
@@ -124,7 +125,7 @@ static void shadeRegion(int w,int h,int yOffset,float scale,float gradTop,float 
                 float below=-field[max(i-(int)(4*scale)*w,0)]/scale;
                 shadow=(.24f*gauss(max(below,0.f)/7.f)+.22f*gauss(d/1.7f))*unit((d+25)*.14f);
             }
-            if(!mask){out[i].a=channel(255*shadow); continue;}
+            if(!mask){out[i].a=channel(255*shadow*op); continue;}
             float nx=(smooth[i+k]-smooth[i-k])/(2*k);
             float ny=(smooth[i+dy]-smooth[i-dy])/(2*k);
             float norm=sqrtf(nx*nx+ny*ny+.002f);
@@ -140,22 +141,22 @@ static void shadeRegion(int w,int h,int yOffset,float scale,float gradTop,float 
                 glass.b=sample(u-nx*spread,v-ny*spread).b;
             }
             float light=nx*.54f+ny*.84f, diagonal=nx*.84f-ny*.54f;
-            float rim=gauss((sd-.86f*scale)/(.66f*scale+.22f));
+            float rim=gauss((sd-.86f*scale)/rimW);
             float bright=sq(light);
             float reflection=gauss((d-3.2f)/2.9f)*(.08f+.26f*bright);
-            float shine=rim*(.36f+.75f*bright)+reflection
-                +.15f*gauss((d-7.5f)/4.f)*sq(diagonal)*edge;
+            float shine=(rim*(.36f+.75f*bright)+reflection
+                +.15f*gauss((d-7.5f)/4.f)*sq(diagonal)*edge)*rimScale;
             float shadeAmt=.24f*gauss((d-2.9f)/1.65f)*sq(diagonal)+.11f*edge;
-            float veil=base*(.76f+.34f*unit(1-(y-gradTop)/gradH))+.065f*light*edge;
+            float veil=base*(.76f+.34f*unit(1-(y-gradTop)/gradH))+.065f*light*edge*min(rimScale,1.f);
             float lum=(glass.r*2+glass.g*5+glass.b)*.125f;
             // Bright backgrounds need a darker bevel to stay legible.
             shadeAmt+=unit((lum-172)/70)*(.16f*gauss((d-3)/3.f)+.07f);
             float tint=unit(veil+shine*(1-veil));
             float pass=(1-tint)*(1-shadeAmt);
-            float a=bg.valid?.965f:unit(base+shine+.09f);
+            float a=(bg.valid?.965f:unit(base+shine+.09f))*op;
             float alpha=mask*a;
             #define COLOR(c,white) channel(min(255.f,(pass*(lum+(glass.c-lum)*1.12f)+tint*white))*alpha)
-            out[i]=(Pixel){COLOR(b,255),COLOR(g,253),COLOR(r,250),channel(255*(alpha+shadow*(1-mask)))};
+            out[i]=(Pixel){COLOR(b,255),COLOR(g,253),COLOR(r,250),channel(255*(alpha+shadow*op*(1-mask)))};
             #undef COLOR
         }
     }

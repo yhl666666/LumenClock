@@ -7,7 +7,7 @@
 enum { T_MINUTE=1,T_RELOAD,T_RESIZE,T_TRAY, MSG_TRAY=WM_APP+1, MSG_SHOW };
 enum { CMD_DATE=10,CMD_TWELVE,CMD_CLICK,CMD_SHADOW,CMD_CENTER,CMD_HOME,
        CMD_REFRESH,CMD_RESET,CMD_CLOSE,CMD_TOP,CMD_LOCK_DRAG,CMD_STARTUP,CMD_SIZE=100,CMD_HEIGHT=200,
-       CMD_BEND=300,CMD_FILL=400,CMD_FONT=500,CMD_CHOOSE=550,
+       CMD_BEND=300,CMD_FILL=400,CMD_RIM=420,CMD_OPACITY=440,CMD_FONT=500,CMD_CHOOSE=550,
        CMD_DATE_POS=600,CMD_DATE_FMT=610,CMD_DATE_SIZE=620,CMD_DATE_FONT=650,CMD_CHOOSE_DATE=700 };
 static const ClockFont fonts[]={
     {{0},0,0},{L"Segoe UI",700,0},{L"Bahnschrift",700,0},{L"Arial Black",900,0},
@@ -23,6 +23,7 @@ static const WCHAR *dateFontNames[]={L"Impact（默认）",L"微软雅黑  ·  �
     L"Bahnschrift  ·  粗体",L"Arial Black",L"Georgia  ·  粗体",L"黑体",L"楷体"};
 static const int sizes[]={50,65,80,100,120,150,180},heights[]={100,115,130,150,175};
 static const int bends[]={0,55,100,145,190},fills[]={14,26,42,58,74};
+static const int rims[]={0,25,45,70,100,130},opacities[]={35,50,65,80,90,100};
 static const int dateSizes[]={70,85,100,120,145,175};
 static HWND clockWindow;
 static UINT taskbarCreated;
@@ -84,8 +85,8 @@ static void loadOptions(void){
     lstrcatW(ini,L"\\settings.ini");
     #define READ(key,lo,hi) opt.key=limit((int)GetPrivateProfileIntW(L"Clock",L"" #key,opt.key,ini),lo,hi)
     READ(cx,-100000,100000);READ(cy,-100000,100000);READ(size,40,185);
-    READ(stretch,100,175);READ(bend,0,190);READ(fill,10,80);READ(date,0,1);
-    READ(twelve,0,1);READ(through,0,1);READ(shadow,0,1);READ(lockDrag,0,1);
+    READ(stretch,100,175);READ(bend,0,190);READ(fill,10,80);READ(rim,0,150);READ(opacity,20,100);
+    READ(date,0,1);READ(twelve,0,1);READ(through,0,1);READ(shadow,0,1);READ(lockDrag,0,1);
     READ(datePos,0,DATE_POS_COUNT-1);READ(dateFormat,0,DATE_FMT_COUNT-1);READ(dateSize,60,200);
     #undef READ
     ClockFont f={0};
@@ -99,7 +100,7 @@ static void saveOptions(void){
     if(!*ini) return;
     WCHAR line[64],section[512]={0},*pos=section;
     #define WRITE(key) do{int n=wsprintfW(line,L"" #key L"=%d",opt.key);lstrcpyW(pos,line);pos+=n+1;}while(0)
-    WRITE(cx);WRITE(cy);WRITE(size);WRITE(stretch);WRITE(bend);WRITE(fill);
+    WRITE(cx);WRITE(cy);WRITE(size);WRITE(stretch);WRITE(bend);WRITE(fill);WRITE(rim);WRITE(opacity);
     WRITE(date);WRITE(twelve);WRITE(through);WRITE(shadow);WRITE(lockDrag);
     WRITE(datePos);WRITE(dateFormat);WRITE(dateSize);
     #undef WRITE
@@ -251,6 +252,8 @@ static void execute(int cmd){
         else if(cmd>=CMD_HEIGHT && cmd<CMD_HEIGHT+(int)ARRAYSIZE(heights)) opt.stretch=heights[cmd-CMD_HEIGHT];
         else if(cmd>=CMD_BEND && cmd<CMD_BEND+(int)ARRAYSIZE(bends)) opt.bend=bends[cmd-CMD_BEND];
         else if(cmd>=CMD_FILL && cmd<CMD_FILL+(int)ARRAYSIZE(fills)) opt.fill=fills[cmd-CMD_FILL];
+        else if(cmd>=CMD_RIM && cmd<CMD_RIM+(int)ARRAYSIZE(rims)) opt.rim=rims[cmd-CMD_RIM];
+        else if(cmd>=CMD_OPACITY && cmd<CMD_OPACITY+(int)ARRAYSIZE(opacities)) opt.opacity=opacities[cmd-CMD_OPACITY];
         else if(cmd>=CMD_DATE_POS && cmd<CMD_DATE_POS+DATE_POS_COUNT){opt.datePos=cmd-CMD_DATE_POS;opt.date=1;}
         else if(cmd>=CMD_DATE_FMT && cmd<CMD_DATE_FMT+DATE_FMT_COUNT){opt.dateFormat=cmd-CMD_DATE_FMT;opt.date=1;}
         else if(cmd>=CMD_DATE_SIZE && cmd<CMD_DATE_SIZE+(int)ARRAYSIZE(dateSizes)){opt.dateSize=dateSizes[cmd-CMD_DATE_SIZE];opt.date=1;}
@@ -285,6 +288,7 @@ static void showMenu(void){
     AppendMenuW(menu,MF_SEPARATOR,0,NULL);
     const WCHAR *bendText[]={L"关闭折射",L"轻微",L"标准",L"强烈",L"极强"};
     const WCHAR *fillText[]={L"清透",L"轻盈",L"柔光",L"明亮",L"高对比"};
+    const WCHAR *rimText[]={L"关闭（无白边）",L"微光  ·  25%",L"轻柔  ·  45%",L"柔和  ·  70%",L"标准  ·  100%",L"明亮  ·  130%"};
     group(menu,L"时钟大小",CMD_SIZE,sizes,ARRAYSIZE(sizes),opt.size,NULL);
     HMENU type=CreatePopupMenu();
     BOOL matched=FALSE;
@@ -304,6 +308,8 @@ static void showMenu(void){
     group(menu,L"数字高度",CMD_HEIGHT,heights,ARRAYSIZE(heights),opt.stretch,NULL);
     group(menu,L"棱镜折射",CMD_BEND,bends,ARRAYSIZE(bends),opt.bend,bendText);
     group(menu,L"玻璃亮度",CMD_FILL,fills,ARRAYSIZE(fills),opt.fill,fillText);
+    group(menu,L"边框高光",CMD_RIM,rims,ARRAYSIZE(rims),opt.rim,rimText);
+    group(menu,L"整体不透明度",CMD_OPACITY,opacities,ARRAYSIZE(opacities),opt.opacity,NULL);
     menuItem(menu,CMD_SHADOW,L"柔和阴影",opt.shadow);
     AppendMenuW(menu,MF_SEPARATOR,0,NULL);
     menuItem(menu,CMD_DATE,L"显示日期",opt.date);
