@@ -1,0 +1,13 @@
+#define _UNICODE
+#define COBJMACROS
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <windowsx.h>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <wincodec.h>
+#include <math.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <wchar.h>
+#include "render.h"

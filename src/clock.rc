@@ -1,0 +1,25 @@
+// UTF-8 version resources
+#pragma code_page(65001)
+1 ICON "clock.ico"
+1 VERSIONINFO
+ FILEVERSION 1,3,0,0
+ PRODUCTVERSION 1,3,0,0
+ FILEOS 0x40004
+ FILETYPE 1
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404b0"
+        BEGIN
+            VALUE "FileDescription", "澄时 · 液态玻璃桌面时钟"
+            VALUE "FileVersion", "1.3.0"
+            VALUE "ProductName", "LumenClock"
+            VALUE "ProductVersion", "1.3.0"
+            VALUE "OriginalFilename", "LumenClock.exe"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x804, 1200
+    END
+END
