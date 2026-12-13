@@ -13,13 +13,29 @@ int wmain(int argc, WCHAR **argv){
     if(argc>5) opt.stretch=_wtoi(argv[5]);
     if(argc>6) opt.fill=_wtoi(argv[6]);
     if(argc>7) opt.size=_wtoi(argv[7]);
-    if(argc>8){
+    if(argc>8 && lstrcmpW(argv[8],L"-")){
         lstrcpynW(opt.font.face,argv[8],LF_FACESIZE);
         opt.font.weight=argc>9?_wtoi(argv[9]):700;
         HDC dc=CreateCompatibleDC(NULL);
         BOOL supported=fontMask(dc,&opt.font,(Layout){0},NULL,0,NULL);
         DeleteDC(dc);
         if(!supported) return 4;
+    }
+    if(argc>10){
+        int pos=_wtoi(argv[10]);
+        if(pos>=0 && pos<DATE_POS_COUNT) opt.datePos=pos;
+    }
+    if(argc>11){
+        int fmt=_wtoi(argv[11]);
+        if(fmt>=0 && fmt<DATE_FMT_COUNT) opt.dateFormat=fmt;
+    }
+    if(argc>12 && lstrcmpW(argv[12],L"-")){
+        lstrcpynW(opt.dateFont.face,argv[12],LF_FACESIZE);
+        opt.dateFont.weight=argc>13?_wtoi(argv[13]):600;
+    }
+    if(argc>14){
+        int ds=_wtoi(argv[14]);
+        if(ds>=60 && ds<=200) opt.dateSize=ds;
     }
     RECT screen={0,0,GetSystemMetrics(SM_CXSCREEN),GetSystemMetrics(SM_CYSCREEN)};
     opt.cx=screen.right/2;opt.cy=screen.bottom*16/100;

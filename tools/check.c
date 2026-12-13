@@ -12,15 +12,26 @@ int main(void) {
     QueryPerformanceFrequency(&freq);
     const ClockFont tests[]={{{0},0,0},{L"Segoe UI",700,0},{L"Georgia",700,1},
         {L"Impact",400,0},{L"Arial Black",900,0},{L"Bahnschrift",700,0},{L"Consolas",700,0}};
-    for(int run=0;run<10;run++){
+    for(int run=0;run<10+DATE_FMT_COUNT*DATE_POS_COUNT;run++){
         int mode=run%4;
-        opt.font=tests[run<4?0:run-3];
-        opt.date=mode==1;
-        opt.twelve=mode==2;
-        opt.size=mode==2?40:mode==3?185:100;
-        opt.stretch=mode==3?175:100;
-        opt.bend=mode==3?190:100;
-        opt.fill=mode==3?74:42;
+        opt=defaults;
+        opt.cx=monitor.right/2;opt.cy=monitor.bottom/2;
+        if(run<10){
+            opt.font=tests[run<4?0:run-3];
+            opt.date=mode==1;
+            opt.twelve=mode==2;
+            opt.size=mode==2?40:mode==3?185:100;
+            opt.stretch=mode==3?175:100;
+            opt.bend=mode==3?190:100;
+            opt.fill=mode==3?74:42;
+        }else{
+            int dr=run-10;
+            opt.date=1;
+            opt.datePos=dr/DATE_FMT_COUNT;
+            opt.dateFormat=dr%DATE_FMT_COUNT;
+            opt.dateSize=opt.datePos?145:100;
+            if(opt.dateFormat==DATE_FMT_CN) opt.dateFont=(ClockFont){L"Microsoft YaHei UI",600,0};
+        }
         for(int i=0;i<=24;i++){
             t.wHour=i%24;t.wMinute=i%2?60-i:i;
             Layout l=layout(monitor,t);
@@ -44,8 +55,8 @@ int main(void) {
             if(i==0) QueryPerformanceCounter(&begin);
         }
         QueryPerformanceCounter(&end);
-        printf("size %d%%, stretch %d%%, date %d, twelve %d, mean %.2f ms/frame incl. checks\n",
-            opt.size,opt.stretch,opt.date,opt.twelve,1000.*(end.QuadPart-begin.QuadPart)/freq.QuadPart/24.);
+        printf("size %d%%, stretch %d%%, date %d(pos=%d,fmt=%d), twelve %d, mean %.2f ms/frame incl. checks\n",
+            opt.size,opt.stretch,opt.date,opt.datePos,opt.dateFormat,opt.twelve,1000.*(end.QuadPart-begin.QuadPart)/freq.QuadPart/24.);
     }
     invalidate();
     CoUninitialize();
