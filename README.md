@@ -1,5 +1,9 @@
 # 澄时 · LumenClock
 
+![澄时液态玻璃时钟预览，星空背景上的 19:35 和英文日期](docs/preview.png)
+
+**[下载最新版 LumenClock.exe（Windows x64）](https://github.com/yhl666666/LumenClock/releases/latest/download/LumenClock.exe)** · [查看发布记录](https://github.com/yhl666666/LumenClock/releases)
+
 Windows 10 / 11 x64 桌面数字时钟。双击 `LumenClock.exe` 运行，不依赖 Rainmeter、浏览器或额外运行库。默认位于主屏上方，显示本地 24 小时时间。它不会更改 Windows 锁屏或壁纸。
 
 ## 使用
